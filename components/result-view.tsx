@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { formatCount, formatPercent, formatRatio, formatUtc } from "@/lib/format";
 import { HISTORY_KEY, parseHistory, remember, serializeHistory } from "@/lib/history";
@@ -26,6 +26,45 @@ export function InvalidView({ raw }: { raw: string }) {
 
 const CHECKS: CheckId[] = ["suggestion", "search", "ghost", "deboost"];
 const RING = 2 * Math.PI * 52;
+
+function ImproveDialog({ onClose }: { onClose: () => void }) {
+  const { t } = useI18n();
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    dialog.showModal();
+    const onCancel = (event: Event) => {
+      event.preventDefault();
+      onClose();
+    };
+    dialog.addEventListener("cancel", onCancel);
+    return () => {
+      dialog.removeEventListener("cancel", onCancel);
+      if (dialog.open) dialog.close();
+    };
+  }, [onClose]);
+
+  return (
+    <dialog
+      ref={ref}
+      className="soon-dialog"
+      aria-labelledby="improve-title"
+      onClick={(event) => {
+        if (event.target === ref.current) onClose();
+      }}
+    >
+      <div className="card soon-card">
+        <h2 id="improve-title">{t.improveScore}</h2>
+        <p>{t.improveSoon}</p>
+        <button type="button" className="primary" onClick={onClose}>
+          {t.improveClose}
+        </button>
+      </div>
+    </dialog>
+  );
+}
 
 function Avatar({ name, url }: { name: string; url: string }) {
   const [broken, setBroken] = useState(false);
@@ -126,6 +165,8 @@ function OkResult({
 }) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const closeGuide = useCallback(() => setGuideOpen(false), []);
   const profile = result.profile;
   const pageUrl = resultUrl(origin || "", profile.username, lang);
   const summary: ShareSummary = {
@@ -234,6 +275,12 @@ function OkResult({
               </ul>
             </>
           ) : null}
+          <p className="improve-row">
+            <button type="button" className="secondary" onClick={() => setGuideOpen(true)}>
+              {t.improveScore}
+            </button>
+          </p>
+          {guideOpen ? <ImproveDialog onClose={closeGuide} /> : null}
           <h3 className="section-title">{t.breakdown}</h3>
           <ul className="factor-list">
             {result.score.factors.map((factor) => (

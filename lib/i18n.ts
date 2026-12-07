@@ -195,12 +195,16 @@ const en = {
     unmeasurable: "Visibility could not be measured",
   } satisfies Record<VisibilityHeadline, string>,
   scoreTitle: "Account score",
-  scoreBody: "Seven parts add up to 100. They describe the profile, recent posting, and reach. The four checks above are the visibility result.",
+  scoreBody:
+    "Seven parts add up to 100. Followers, reach, and engagement use a log scale, so small or new accounts usually land under 50, and 80 or above is uncommon. The four checks above are the visibility result.",
   tipsLead: "Ways to pick up {n} points",
+  improveScore: "How to improve my score",
+  improveSoon: "A step-by-step improvement guide is in the next update.",
+  improveClose: "Close",
   breakdown: "Point breakdown",
   factor: {
     profile: "Profile",
-    ratio: "Follower ratio",
+    ratio: "Followers",
     age: "Account age",
     premium: "Premium",
     regularity: "Posting regularity",
@@ -338,12 +342,16 @@ const zh: typeof en = {
     unmeasurable: "这次无法判断可见度",
   },
   scoreTitle: "账号分",
-  scoreBody: "七项加起来是 100 分，看的是资料、近期发帖和触达。上面的四项检查才是可见度结论。",
+  scoreBody:
+    "七项加起来是 100 分。粉丝数、触达和互动按对数计分，小账号或新账号通常到不了 50，80 分以上很少见。上面的四项检查才是可见度结论。",
   tipsLead: "这些部分还空着 {n} 分",
+  improveScore: "如何提高评分",
+  improveSoon: "分步提升指南会在下次更新里加上。",
+  improveClose: "关闭",
   breakdown: "分数明细",
   factor: {
     profile: "资料完整",
-    ratio: "粉丝关注比",
+    ratio: "粉丝量",
     age: "账号年龄",
     premium: "Premium",
     regularity: "发帖规律",
@@ -467,47 +475,47 @@ export function tipCopy(lang: Lang, tip: ScoreTip): string {
   if (tip.id === "ratio") {
     const ratio = tip.following === 0 ? null : (tip.followers / tip.following).toFixed(2);
     return lang === "zh"
-      ? `现在是 ${tip.followers} 粉丝、${tip.following} 关注${ratio ? `（大约 ${ratio}）` : ""}。这一项是 ${points}/15。多发原创、多回复，比继续加关注更能把比例拉上来。`
-      : `${tip.followers} followers and ${tip.following} following${ratio ? ` (about ${ratio})` : ""}. This part is ${points}/15. Original posts and replies move it more than following more accounts.`;
+      ? `现在是 ${tip.followers} 粉丝、${tip.following} 关注${ratio ? `（大约 ${ratio}）` : ""}。这一项是 ${points}/${max}。粉丝数按对数计，接近一百万时才到顶。关注比低于 2 会把分数压住。多发原创、多回复，比继续加关注更能把比例拉上来。`
+      : `${tip.followers} followers and ${tip.following} following${ratio ? ` (about ${ratio})` : ""}. This part is ${points}/${max}. Points follow a log scale of followers and level off near one million. A ratio under 2 followers per follow holds them down. Original posts and replies move it more than following more accounts.`;
   }
 
   if (tip.id === "age") {
     const days = tip.ageDays === null ? null : Math.max(0, Math.floor(tip.ageDays));
     return lang === "zh"
-      ? `账号年龄这一项是 ${points}/15。满一年拿到满分。${days === null ? "这次没有读到注册时间。" : `大约 ${days} 天。`}`
-      : `Account age is ${points}/15. Full points start at one year.${days === null ? " Created date was missing." : ` About ${days} days.`}`;
+      ? `账号年龄这一项是 ${points}/${max}。分数按对数上升，大约八年到顶。${days === null ? "这次没有读到注册时间。" : `大约 ${days} 天。`}`
+      : `Account age is ${points}/${max}. Points rise on a log scale and level off around eight years.${days === null ? " Created date was missing." : ` About ${days} days.`}`;
   }
 
   if (tip.id === "premium") {
     return lang === "zh"
-      ? "蓝标这一项是 10 分。企业认证和政府认证会显示在资料上，不计入这 10 分。可见度结论看上面的四项检查。"
-      : "Blue verification is the 10 points in this part. Business and government badges show on the profile as their own kind of verification. The four checks above carry the visibility result.";
+      ? `蓝标这一项是 ${max} 分。企业认证和政府认证会显示在资料上，不计入这 ${max} 分。可见度结论看上面的四项检查。`
+      : `Blue verification is the ${max} points in this part. Business and government badges show on the profile as their own kind of verification. The four checks above carry the visibility result.`;
   }
 
   if (tip.id === "regularity") {
     return lang === "zh"
-      ? `近 7 天有 ${tip.postsIn7d} 条原创（含回复）。这一项满 7 条是 15 分，现在是 ${points}/15。`
-      : `${tip.postsIn7d} original posts in the last 7 days, replies included. This part reaches 15 at 7 posts. It is ${points}/15 now.`;
+      ? `近 7 天有 ${tip.postsIn7d} 条原创（含回复）。这一项按对数计，满 7 条是 ${max} 分，现在是 ${points}/${max}。`
+      : `${tip.postsIn7d} original posts in the last 7 days, replies included. This part reaches ${max} at 7 posts, on a log scale. It is ${points}/${max} now.`;
   }
 
   if (tip.id === "engagement") {
     const rate = formatRate(tip.engagementRate);
     return lang === "zh"
       ? rate
-        ? `抽到的帖子里，大约 ${rate} 的浏览变成了赞、回复、转发或引用。这一项是 ${points}/15。`
-        : `这些帖子没有浏览量，互动这项用了更弱的替代算法，现在是 ${points}/15。`
+        ? `抽到的帖子里，大约 ${rate} 的浏览变成了赞、回复、转发或引用。这一项是 ${points}/${max}。互动率按对数计，从 0.2% 到 8%，浏览量太少填不满这一项。`
+        : `这些帖子没有浏览量，互动这项用了更弱的替代算法，现在是 ${points}/${max}。`
       : rate
-        ? `About ${rate} of views on the sampled posts became a like, reply, repost, or quote. This part is ${points}/15.`
-        : `Those posts had no view counts, so engagement uses a weaker stand-in. It is ${points}/15.`;
+        ? `About ${rate} of views on the sampled posts became a like, reply, repost, or quote. This part is ${points}/${max}. It follows a log scale from 0.2% to 8%, and a small view count cannot fill it.`
+        : `Those posts had no view counts, so engagement uses a weaker stand-in. It is ${points}/${max}.`;
   }
 
   const share = formatPercent(tip.reachShare);
   return lang === "zh"
     ? share
-      ? `一条典型帖子大约触达 ${share} 的粉丝。这一项是 ${points}/15。`
+      ? `一条典型帖子大约触达 ${share} 的粉丝。这一项是 ${points}/${max}。其中大部分看的是浏览量的对数，小账号即使比例高，分数也上不去。`
       : `没有浏览量，触达这一项记 0 分。`
     : share
-      ? `A typical post in the sample reached about ${share} of followers. This part is ${points}/15.`
+      ? `A typical post in the sample reached about ${share} of followers. This part is ${points}/${max}. Most of it follows the log of the view count, so a high percentage of a small audience stays low.`
       : `View counts were missing, so reach stays at 0.`;
 }
 
