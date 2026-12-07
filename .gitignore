@@ -9,5 +9,5 @@ tsconfig.tsbuildinfo
 
 # Real secrets stay out of git. .env.example is the only env file we commit.
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example

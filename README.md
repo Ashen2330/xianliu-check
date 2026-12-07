@@ -125,7 +125,7 @@ To call X from your own machine, copy the example env file and paste the real to
 cp .env.example .env.local
 ```
 
-`.env.local` is gitignored. Leave the token empty to stay in demo mode.
+`.env.local` and every other `.env.*` file (except `.env.example`) are gitignored. Leave the token empty to stay in demo mode.
 
 ## Deploy on Vercel
 
@@ -170,7 +170,7 @@ Redeploy after changing the variable. Vercel only exposes it to the server.
 - The server cache is per running instance. A new Vercel instance starts empty.
 - History never leaves the browser.
 - Daily monitoring, email alerts, and paid plans are not in v1.
-- The site does not log the bearer token. Do not commit `.env`, `.env.local`, or a real token.
+- The site does not log the bearer token. Do not commit `.env`, any `.env.*` file such as `.env.local` or `.env.production`, or a real token. Only `.env.example` is tracked.
 
 ## 中文
 
