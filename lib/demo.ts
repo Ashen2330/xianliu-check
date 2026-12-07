@@ -16,7 +16,7 @@ function baseUser(handle: string, overrides: Partial<XUser>): XUser {
     description: "EE student. Sample profile for this page, not a live reading of the account.",
     location: "杭州",
     url: `https://x.com/${handle}`,
-    avatarUrl: "",
+    avatarUrl: "/demo-avatar.svg",
     protected: false,
     verifiedType: "blue",
     createdAt: "",

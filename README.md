@@ -78,25 +78,27 @@ An empty page is not a ghost ban. The reply might simply be missing from the ind
 
 The score is separate from the four checks. Seven parts add up to 100. It describes the profile, recent posting, and reach.
 
+Each part is rounded to a whole number. Age and Premium are light. Followers, reach, and engagement rise on a log scale, so a blue check, a few years of age, or an okay ratio cannot carry a small account into the 70s.
+
 | Part | Max | Rule |
 | --- | --- | --- |
-| Profile | 15 | Display name different from the handle (3), bio of ~20 characters (5, or 3 if shorter), location (2), website (2), custom avatar (3). A default avatar counts as missing. |
-| Follower ratio | 15 | Followers ÷ following: ≥2 → 15, ≥1 → 12, ≥0.5 → 9, ≥0.2 → 6, ≥0.05 → 3, else 1. Zero following with 10+ followers is 15. Under 10 followers, this part is capped at 6. |
-| Account age | 15 | &lt;7 days → 2, &lt;30 → 5, &lt;90 → 8, &lt;365 → 12, else 15. |
-| Premium | 10 | 10 when `verified_type` is `blue`. Business and government badges are shown on the profile and do not take these points. |
-| Posting regularity | 15 | Original posts and replies in the last 7 days: 0 → 0, 1 → 5, 2–3 → 9, 4–6 → 12, 7+ → 15. Reposts are left out. |
-| Engagement | 15 | (likes + replies + reposts + quotes) ÷ views on posts that have views: ≥5% → 15, ≥2% → 12, ≥1% → 9, ≥0.5% → 6, &gt;0 → 3, else 0. With no view counts, a weaker stand-in uses likes only (6, 3, or 2). |
-| Reach | 15 | Median views ÷ followers: ≥50% → 15, ≥20% → 12, ≥10% → 8, ≥3% → 5, &gt;0 → 2, else 0. |
+| Profile | 10 | Display name different from the handle (2), bio of ~20 characters (4, or 2 if shorter), location (1), website (1), custom avatar (2). A default avatar counts as missing. |
+| Followers | 24 | Log scale of follower count, leveling off near 1,000,000, then bent so the first few hundred followers stay low. Multiplied by a ratio factor that is full at 2 followers per follow, and the square root of (ratio ÷ 2) below that. A weak ratio still keeps 45% of the size credit. Zero following counts as a full ratio. Under 10 followers this part is capped at 3. Zero followers is 0. |
+| Account age | 6 | Log scale from a new account to about 8 years. A missing or future date is 0. One year is not full marks. |
+| Premium | 4 | 4 when `verified_type` is `blue`. Business and government badges are shown on the profile and do not take these points. |
+| Posting regularity | 14 | Log scale of original posts and replies in the last 7 days. 0 is 0. 7 or more is 14. Reposts are left out. |
+| Engagement | 21 | Log scale of (likes + replies + reposts + quotes) ÷ views, from 0.2% to 8%. Total views on that sample, from 40 to 100,000, gate it: the part keeps 20% of the rate score and puts the other 80% behind the view volume, so a handful of views cannot fill it. With no view counts, a weaker stand-in is 3 when posts average at least one response, otherwise 1 if there is any response, or 0. |
+| Reach | 21 | 70% follows the log of typical (median) views, from 8 to 150,000. 30% follows the log of typical views ÷ followers, from 3% to 100%. A high percentage of a small audience stays low. |
 
-Bands: 0–39 weak, 40–59 fair, 60–79 steady, 80–100 strong.
+Bands: 0–39 weak, 40–59 fair, 60–79 steady, 80–100 strong. Small or new accounts usually land around 20–45. A solid mid-size account lands around 50–70. 80 and above is uncommon and is meant for a large, healthy, very engaged account.
 
-The page lists up to four tips, largest gap first. If the timeline could not be read, regularity, engagement, and reach stay at 0 and one tip says why. That happens for protected accounts and failed timeline calls.
+The page lists up to four tips, largest gap first. The tip text uses these weights, including the log ceilings. If the timeline could not be read, regularity, engagement, and reach stay at 0 and one tip says why. That happens for protected accounts and failed timeline calls. A button under the tips, “How to improve my score” (如何提高评分), opens a short note that the step-by-step guide is in the next update. It follows the page language.
 
 The post stats under the score are the best view count, the median (typical) view count, best ÷ typical, and typical views ÷ followers. Reposts are left out.
 
 ## Demo mode
 
-With no `X_BEARER_TOKEN`, every handle except `demo_limited` uses one healthy sample (score 76, search and suggestions pass, ghost replies pass, reply deboost unknown). `@Ashen6tooatt` shows the display name Ashen on that sample. `demo_limited` shows failed suggestion and search checks.
+With no `X_BEARER_TOKEN`, every handle except `demo_limited` uses one small-account sample (score 41, fair). Search and suggestions pass, ghost replies pass, and reply deboost stays unknown. `@Ashen6tooatt` shows the display name Ashen on that sample. `demo_limited` is a new account with a poor ratio and almost no reach (score 17, weak) and shows failed suggestion and search checks.
 
 The yellow banner says the numbers are sample data. They are not a live reading of the account.
 
@@ -181,6 +183,6 @@ Redeploy after changing the variable. Vercel only exposes it to the server.
 3. **回复隐藏**：看近期回复能否在对话搜索里找到。搜索结果是空的，不算隐藏。账号已经搜索受限时，这一项也不硬判。
 4. **回复降权**：要比较「最新」和默认排序。官方 API 给不出这两份名单，所以这一项固定是未知。页面上写了自己核对的步骤。
 
-账号分是资料、粉丝关注比、账龄、蓝标、发帖规律、互动率、触达，加起来 100 分。它和上面的可见度结论是两件事。
+账号分是资料、粉丝量、账龄、蓝标、发帖规律、互动率、触达，加起来 100 分。粉丝数、触达和互动按对数计，账龄和蓝标权重较低。小账号或新账号大约 20–45 分，中等账号大约 50–70 分，80 分以上很少见。它和上面的可见度结论是两件事。评分旁边的「如何提高评分」目前只说明分步指南会在下次更新加上。
 
 没有 `X_BEARER_TOKEN` 时是演示模式，用样例数据走同一套规则。上线时在 Vercel 的环境变量里加入同名的 Bearer Token。X 的 API 按量计费，用户读取大约 $0.01，帖子读取大约 $0.005，一次查满页大约 $0.31，一般只会用到几美分。请在 X 后台设好消费上限。
