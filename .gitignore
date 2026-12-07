@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+.vercel
+coverage
+npm-debug.log*
+.DS_Store
+tsconfig.tsbuildinfo
+
+# Real secrets stay out of git. .env.example is the only env file we commit.
+.env
+.env.local
+.env.*.local
